@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantZ GameDay 1: Mind-Bending Quant Games | Fall 2025</title>
+    <link rel="stylesheet" href="gameday-styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+    <div id="landing-overlay" class="landing-overlay">
+        <div class="landing-content">
+            <img src="QuantZ 4K.png" alt="QuantZ Logo" class="landing-logo">
+            <h1 class="landing-title">QuantZ GameDay</h1>
+            <p class="landing-subtitle">Mind-Bending Quant Games</p>
+            <div class="landing-progress"><div class="landing-bar" id="landing-bar"></div></div>
+            <button id="landing-enter" class="btn-accent landing-btn">Enter</button>
+            <p class="landing-hint">Press Enter to start</p>
+        </div>
+    </div>
+    <header>
+        <div class="logo-container">
+            <img src="QuantZ 4K.png" alt="QuantZ Logo" class="logo">
+            <div class="header-text">
+                <h1>QuantZ Fall 2025 - GameDay 1</h1>
+                <p class="subtitle">Mind-Bending Quant Games</p>
+            </div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#hub">Games Hub</a></li>
+                <li><a href="#arb-hunter">Arbitrage Hunter</a></li>
+                <li><a href="#greeks-mastermind">Greeks Mastermind</a></li>
+                <li><a href="#vol-maze">Volatility Maze</a></li>
+                <li><a href="#curve-crafter">Curve Crafter</a></li>
+                <li><a href="#leaderboard">Leaderboard</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hub" class="section">
+            <h2>Games Hub</h2>
+            <p class="text-muted">Choose a game below. Scores persist locally; aim for the top!</p>
+            <div class="games-grid">
+                <div class="game-card">
+                    <h3>Arbitrage Hunter</h3>
+                    <p>Spot cross-market mispricings under time pressure.</p>
+                    <button data-target="#arb-hunter" class="btn-primary go-to">Play</button>
+                </div>
+                <div class="game-card">
+                    <h3>Greeks Mastermind</h3>
+                    <p>Infer hidden volatility using limited Greek probes.</p>
+                    <button data-target="#greeks-mastermind" class="btn-primary go-to">Play</button>
+                </div>
+                <div class="game-card">
+                    <h3>Volatility Maze</h3>
+                    <p>Choose hedge intensity to minimize tracking error.</p>
+                    <button data-target="#vol-maze" class="btn-primary go-to">Play</button>
+                </div>
+                <div class="game-card">
+                    <h3>Curve Crafter</h3>
+                    <p>Bootstrap a mini curve to match instruments.</p>
+                    <button data-target="#curve-crafter" class="btn-primary go-to">Play</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="arb-hunter" class="section">
+            <h2>Arbitrage Hunter</h2>
+            <div class="game-layout">
+                <div class="panel">
+                    <div class="hud">
+                        <div><strong>Round:</strong> <span id="arb-round">1</span>/10</div>
+                        <div><strong>Score:</strong> <span id="arb-score">0</span></div>
+                        <div><strong>Time:</strong> <span id="arb-timer">30.0</span>s</div>
+                        <div><strong>Lives:</strong> <span id="arb-lives">3</span></div>
+                        <div><strong>Streak:</strong> <span id="arb-streak">0</span>x</div>
+                    </div>
+                    <div id="arb-scenario" class="scenario"></div>
+                    <div class="actions">
+                        <button id="btn-no-arb" class="btn-neutral">No Arbitrage</button>
+                        <button id="btn-strategy" class="btn-accent">Execute Best Strategy</button>
+                    </div>
+                    <div id="arb-feedback" class="feedback"></div>
+                    <div class="controls">
+                        <button id="arb-start" class="btn-primary">Start Game</button>
+                        <button id="arb-next" class="btn-secondary" disabled>Next Round</button>
+                        <button id="arb-reset" class="btn-danger">Reset</button>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3>How to Play</h3>
+                    <ul class="rules">
+                        <li>Two venues quote related assets with FX and fees.</li>
+                        <li>Decide if a risk-free arbitrage exists above threshold.</li>
+                        <li>If yes, press "Execute Best Strategy"; otherwise choose "No Arbitrage".</li>
+                        <li>Faster correct answers yield more points.</li>
+                    </ul>
+                    <div class="thresholds">
+                        <label>Profit Threshold ($): <input type="number" id="arb-threshold" value="0.01" step="0.01"></label>
+                        <label>Transaction Fee per leg ($): <input type="number" id="arb-fee" value="0.02" step="0.01"></label>
+                        <label>FX Slippage (bps): <input type="number" id="arb-slippage" value="2" step="1"></label>
+                    </div>
+                    <div class="leader">
+                        <h4>Personal Best</h4>
+                        <p id="arb-best">--</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="greeks-mastermind" class="section">
+            <h2>Greeks Mastermind</h2>
+            <div class="game-layout">
+                <div class="panel">
+                    <div class="hud">
+                        <div><strong>Probes Left:</strong> <span id="gm-probes">5</span></div>
+                        <div><strong>Score:</strong> <span id="gm-score">0</span></div>
+                        <div><strong>Rounds:</strong> <span id="gm-round">1</span>/5</div>
+                        <div><strong>Streak:</strong> <span id="gm-streak">0</span>x</div>
+                    </div>
+                    <div id="gm-params" class="scenario"></div>
+                    <div class="actions">
+                        <button id="gm-probe-delta" class="btn-neutral">Probe Δ</button>
+                        <button id="gm-probe-gamma" class="btn-neutral">Probe Γ</button>
+                        <button id="gm-probe-vega" class="btn-neutral">Probe ν</button>
+                        <button id="gm-probe-theta" class="btn-neutral">Probe Θ</button>
+                    </div>
+                    <div class="controls">
+                        <label>Guess σ (%): <input type="number" id="gm-guess" value="20" step="0.1"></label>
+                        <button id="gm-submit" class="btn-accent">Submit Guess</button>
+                        <button id="gm-new" class="btn-secondary">New Round</button>
+                    </div>
+                    <div id="gm-feedback" class="feedback"></div>
+                </div>
+                <div class="panel">
+                    <h3>How to Play</h3>
+                    <ul class="rules">
+                        <li>You’re given S, K, T, r. Hidden σ drives Greeks.</li>
+                        <li>You have 5 probes total across Δ, Γ, ν, Θ.</li>
+                        <li>Use probes, then guess σ. Closer = higher score.</li>
+                    </ul>
+                    <div class="leader">
+                        <h4>Personal Best</h4>
+                        <p id="gm-best">--</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="vol-maze" class="section">
+            <h2>Volatility Maze</h2>
+            <div class="game-layout">
+                <div class="panel">
+                    <div class="hud">
+                        <div><strong>Step:</strong> <span id="vm-step">0</span>/10</div>
+                        <div><strong>Tracking Error:</strong> <span id="vm-te">0.0000</span></div>
+                        <div><strong>Score:</strong> <span id="vm-score">0</span></div>
+                        <div><strong>Lives:</strong> <span id="vm-lives">3</span></div>
+                        <div><strong>Streak:</strong> <span id="vm-streak">0</span>x</div>
+                    </div>
+                    <div id="vm-hint" class="scenario"></div>
+                    <div class="actions">
+                        <button class="btn-neutral vm-choice" data-mult="0.5">Under-hedge (0.5Δ)</button>
+                        <button class="btn-accent vm-choice" data-mult="1.0">Delta-hedge (1.0Δ)</button>
+                        <button class="btn-neutral vm-choice" data-mult="1.5">Over-hedge (1.5Δ)</button>
+                    </div>
+                    <div class="controls">
+                        <button id="vm-start" class="btn-primary">Start Path</button>
+                        <button id="vm-reset" class="btn-danger">Reset</button>
+                    </div>
+                    <div id="vm-feedback" class="feedback"></div>
+                </div>
+                <div class="panel">
+                    <h3>Goal</h3>
+                    <ul class="rules">
+                        <li>Over 10 steps, choose hedge intensity.</li>
+                        <li>Path has hidden vol regimes; minimize tracking error.</li>
+                        <li>Score = 1000 / (1 + tracking error).</li>
+                    </ul>
+                    <div class="leader">
+                        <h4>Personal Best</h4>
+                        <p id="vm-best">--</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="curve-crafter" class="section">
+            <h2>Curve Crafter</h2>
+            <div class="game-layout">
+                <div class="panel">
+                    <div class="hud">
+                        <div><strong>Instruments:</strong> 3</div>
+                        <div><strong>Score:</strong> <span id="cc-score">0</span></div>
+                        <div><strong>Rounds:</strong> <span id="cc-round">1</span>/5</div>
+                        <div><strong>Streak:</strong> <span id="cc-streak">0</span>x</div>
+                    </div>
+                    <div id="cc-setup" class="scenario"></div>
+                    <div class="controls">
+                        <label>DF(0.25): <input type="number" id="cc-df-025" step="0.0001" value="0.99"></label>
+                        <label>DF(0.5): <input type="number" id="cc-df-050" step="0.0001" value="0.98"></label>
+                        <label>DF(2.0): <input type="number" id="cc-df-200" step="0.0001" value="0.90"></label>
+                        <button id="cc-submit" class="btn-accent">Submit Curve</button>
+                        <button id="cc-new" class="btn-secondary">New Instance</button>
+                    </div>
+                    <div id="cc-feedback" class="feedback"></div>
+                </div>
+                <div class="panel">
+                    <h3>How to Play</h3>
+                    <ul class="rules">
+                        <li>Match a 3M deposit, 3x6 FRA, 2Y swap within tolerance.</li>
+                        <li>Enter discount factors DF(0.25), DF(0.5), DF(2.0).</li>
+                        <li>Score is higher when pricing residuals are smaller.</li>
+                    </ul>
+                    <div class="leader">
+                        <h4>Personal Best</h4>
+                        <p id="cc-best">--</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="leaderboard" class="section">
+            <h2>Leaderboard</h2>
+            <div class="leaderboard-grid">
+                <div class="leader-card">
+                    <h3>Arbitrage Hunter</h3>
+                    <p>Best Score: <span id="lb-arb-best">--</span></p>
+                </div>
+                <div class="leader-card">
+                    <h3>Greeks Mastermind</h3>
+                    <p>Best Score: <span id="lb-gm-best">--</span></p>
+                </div>
+                <div class="leader-card">
+                    <h3>Volatility Maze</h3>
+                    <p>Best Score: <span id="lb-vm-best">--</span></p>
+                </div>
+                <div class="leader-card">
+                    <h3>Curve Crafter</h3>
+                    <p>Best Score: <span id="lb-cc-best">--</span></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <img src="QuantZ 4K.png" alt="QuantZ Logo" class="footer-logo-img">
+                <p>QuantZ | Premier Quantitative Finance Club at Michigan State University</p>
+                <p class="week-info">Fall 2025 - GameDay 1</p>
+            </div>
+            <div class="footer-links">
+                <h3>Quick Navigation</h3>
+                <ul>
+                    <li><a href="#hub">Games Hub</a></li>
+                    <li><a href="#arb-hunter">Arbitrage Hunter</a></li>
+                    <li><a href="#leaderboard">Leaderboard</a></li>
+                </ul>
+            </div>
+            <div class="footer-copyright">
+                <h3>About</h3>
+                <p>&copy; 2025 QuantZ. All rights reserved.</p>
+                <p>Educational content for quantitative finance learning.</p>
+                <p>Copyright Shashank Raj - <a href="https://github.com/shashoriginal" target="_blank" style="color: #0f3460;">GitHub</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="gameday-script.js"></script>
+</body>
+</html>
+
+
